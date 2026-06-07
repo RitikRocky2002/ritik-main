@@ -1,0 +1,9 @@
+/* App-level styles */
+:host {
+  display: block;
+}
+
+/* Smooth transition for routed content */
+router-outlet + * {
+  animation: fadeIn 0.35s ease-out;
+}

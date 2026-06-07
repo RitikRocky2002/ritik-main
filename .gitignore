@@ -1,0 +1,120 @@
+# =========================
+
+# Java / Maven
+
+# =========================
+
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+
+target/
+build/
+
+# Maven Wrapper cache
+
+.mvn/wrapper/maven-wrapper.jar
+
+# =========================
+
+# Logs
+
+# =========================
+
+*.log
+hs_err_pid*
+
+# =========================
+
+# Archives
+
+# =========================
+
+*.zip
+*.tar.gz
+*.rar
+
+# =========================
+
+# Angular / Frontend
+
+# =========================
+
+dist/
+tmp/
+.angular/
+
+node_modules/
+bower_components/
+
+coverage/
+
+app/**/*.js
+app/**/*.js.map
+
+npm-debug.log*
+testem.log
+connect.lock
+typings/
+libpeerconnection.log
+
+e2e/*.js
+e2e/*.map
+
+.sass-cache/
+
+# =========================
+
+# IDE / Editors
+
+# =========================
+
+# VS Code
+
+.vscode/
+
+# IntelliJ
+
+.idea/
+
+# Eclipse
+
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+factoryConfiguration.json
+
+# Spring / Eclipse generated
+
+.sts4-cache/
+
+# =========================
+
+# Tooling / AI
+
+# =========================
+
+.qodo/
+
+# =========================
+
+# OS files
+
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+
+# Environment
+
+# =========================
+
+.env
+.env.*
+*.local

@@ -1,0 +1,269 @@
+/* =============================================
+   NeoBank360 - Premium Dark Glassmorphic Theme
+   ============================================= */
+@import 'tailwindcss';
+
+/* ============ DESIGN TOKENS ============ */
+:root {
+  /* Backgrounds */
+  --bg-deep: #060a13;
+  --bg-body: #0a0f1c;
+  --bg-surface: #0f1629;
+  --bg-card: rgba(15, 22, 41, 0.70);
+  --bg-card-solid: #111a2e;
+  --bg-card-hover: rgba(20, 30, 55, 0.85);
+  --bg-input: rgba(15, 20, 38, 0.80);
+
+  /* Glass */
+  --glass-bg: rgba(15, 22, 45, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-border-hover: rgba(255, 255, 255, 0.14);
+  --glass-blur: 20px;
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #8892a8;
+  --text-muted: #5a6478;
+  --text-inverse: #0a0f1c;
+
+  /* Primary: Electric Cyan */
+  --primary: #00d4ff;
+  --primary-dim: #0098cc;
+  --primary-glow: rgba(0, 212, 255, 0.15);
+  --primary-glow-strong: rgba(0, 212, 255, 0.30);
+
+  /* Secondary: Violet */
+  --secondary: #a78bfa;
+  --secondary-dim: #7c3aed;
+  --secondary-glow: rgba(167, 139, 250, 0.15);
+
+  /* Accent: Emerald */
+  --accent: #34d399;
+  --accent-dim: #059669;
+  --accent-glow: rgba(52, 211, 153, 0.15);
+
+  /* Danger */
+  --danger: #f87171;
+  --danger-dim: #dc2626;
+  --danger-glow: rgba(248, 113, 113, 0.15);
+
+  /* Warning */
+  --warning: #fbbf24;
+  --warning-dim: #d97706;
+  --warning-glow: rgba(251, 191, 36, 0.15);
+
+  /* Success */
+  --success: #34d399;
+  --success-glow: rgba(52, 211, 153, 0.15);
+
+  /* Borders & Radii */
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --shadow-glow-primary: 0 0 20px rgba(0, 212, 255, 0.20);
+  --shadow-glow-secondary: 0 0 20px rgba(167, 139, 250, 0.20);
+  --shadow-glow-accent: 0 0 20px rgba(52, 211, 153, 0.20);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #00d4ff, #7c3aed);
+  --gradient-secondary: linear-gradient(135deg, #a78bfa, #ec4899);
+  --gradient-accent: linear-gradient(135deg, #34d399, #06b6d4);
+  --gradient-danger: linear-gradient(135deg, #f87171, #fb923c);
+  --gradient-hero: linear-gradient(160deg, #060a13 0%, #0f1629 40%, #0a1628 70%, #060a13 100%);
+  --gradient-card: linear-gradient(145deg, rgba(15, 22, 41, 0.8), rgba(10, 15, 30, 0.6));
+  --gradient-page: linear-gradient(180deg, #0a0f1c 0%, #060a13 100%);
+}
+
+/* ============ GLOBAL RESET ============ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ============ LINKS ============ */
+a {
+  text-decoration: none;
+  color: var(--primary);
+  transition: color 0.25s ease, filter 0.25s ease;
+}
+a:hover {
+  color: #4dddff;
+  filter: brightness(1.1);
+}
+
+/* ============ BUTTONS BASE ============ */
+button {
+  font-family: inherit;
+  transition: all 0.25s ease;
+}
+button:hover {
+  transform: translateY(-1px);
+}
+button:active {
+  transform: translateY(0);
+}
+
+/* ============ GLASS UTILITY ============ */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+.glass-panel:hover {
+  border-color: var(--glass-border-hover);
+}
+
+/* ============ GLOW TEXT ============ */
+.glow-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glow-text-secondary {
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============ GLOBAL ANIMATIONS ============ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-30px) scale(1.08); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(0, 212, 255, 0.15); }
+  50%      { box-shadow: 0 0 30px rgba(0, 212, 255, 0.30); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-8px) rotate(-1deg); }
+}
+
+@keyframes orbMove {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(30px, -20px) scale(1.05); }
+  66%  { transform: translate(-15px, 15px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Animation utilities */
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out both;
+}
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out both;
+}
+
+/* Staggered children animation */
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 360ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 420ms; }
+
+/* Card hover effect */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--glass-border-hover);
+}

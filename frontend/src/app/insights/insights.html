@@ -1,0 +1,91 @@
+<div class="insights-page">
+  <!-- Ambient background orbs -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+
+  <div class="insights-container">
+    <div class="page-header">
+      <div>
+        <h1>Financial Insights</h1>
+        <p class="subtitle">Analyse your personal income, expenses, and savings trends over the last 6 months</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="refresh-btn" type="button" [disabled]="isLoading()" (click)="loadInsights()">
+          @if (isLoading()) {
+            <span>Loading...</span>
+          } @else {
+            <span>⟳ Refresh</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert error">{{ errorMessage() }}</div>
+    }
+
+    <!-- Loading Skeleton Shimmer -->
+    @if (isLoading() && !insights()) {
+      <div class="skeleton-grid">
+        <div class="skeleton-card shimmer"></div>
+        <div class="skeleton-card shimmer"></div>
+        <div class="skeleton-card shimmer"></div>
+      </div>
+      <div class="skeleton-chart shimmer"></div>
+    } @else {
+      @if (insights()) {
+        <!-- KPI Cards Grid -->
+        <div class="stats-grid">
+          <!-- Card 1: Total Income -->
+          <div class="stat-card income-card">
+            <span class="stat-icon">📈</span>
+            <div>
+              <span class="stat-value">{{ insights()?.totalIncome | currency : 'INR' : 'symbol' : '1.2-2' }}</span>
+              <span class="stat-label">Total Income</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Expense -->
+          <div class="stat-card expense-card">
+            <span class="stat-icon">📉</span>
+            <div>
+              <span class="stat-value">{{ insights()?.totalExpense | currency : 'INR' : 'symbol' : '1.2-2' }}</span>
+              <span class="stat-label">Total Expense</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Savings -->
+          <div class="stat-card savings-card" [class.negative-savings]="(insights()?.savings ?? 0) < 0">
+            <span class="stat-icon">💰</span>
+            <div>
+              <span class="stat-value">
+                {{ insights()?.savings | currency : 'INR' : 'symbol' : '1.2-2' }}
+              </span>
+              <span class="stat-label">
+                Savings @if ((insights()?.savings ?? 0) < 0) {
+                  <span class="neg-tag">(Deficit)</span>
+                } @else {
+                  <span class="pos-tag">(Surplus)</span>
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trend Chart Section -->
+        <div class="chart-section animate-fade-in">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Monthly Income vs Expense Trend</h3>
+              <p class="chart-subtitle">Compare your monthly credits and debits chronologically</p>
+            </div>
+            <div class="chart-container">
+              <canvas #trendChart></canvas>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
