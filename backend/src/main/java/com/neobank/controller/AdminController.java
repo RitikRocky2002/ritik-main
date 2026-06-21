@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,9 @@ import com.neobank.dto.AdminDashboardDTO;
 import com.neobank.dto.PendingApprovalDTO;
 import com.neobank.dto.TransactionResponse;
 import com.neobank.dto.UserActivityDTO;
+import com.neobank.dto.AdminTransactionAnalyticsDTO;
+import com.neobank.dto.AdminLoanAnalyticsDTO;
+import com.neobank.entity.SystemAuditLog;
 import com.neobank.service.AdminService;
 
 @RestController
@@ -132,5 +136,57 @@ public class AdminController {
 	@GetMapping("/transactions/recent")
 	public List<TransactionResponse> getRecentTransactions(@RequestParam(defaultValue = "10") int size) {
 		return adminService.getRecentTransactions(size);
+	}
+
+	// =========================
+	// SPRINT 5 ANALYTICS & LOGS
+	// =========================
+
+	@GetMapping("/analytics/transactions")
+	public AdminTransactionAnalyticsDTO getTransactionsAnalytics(@RequestParam(defaultValue = "7d") String timeframe) {
+		return adminService.getTransactionsAnalytics(timeframe);
+	}
+
+	@GetMapping("/analytics/loans")
+	public AdminLoanAnalyticsDTO getLoansAnalytics(@RequestParam(defaultValue = "7d") String timeframe) {
+		return adminService.getLoansAnalytics(timeframe);
+	}
+
+	@GetMapping("/system-logs")
+	public Page<SystemAuditLog> getSystemLogs(
+			@RequestParam(required = false) String from,
+			@RequestParam(required = false) String to,
+			@RequestParam(required = false) Integer status,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
+
+		java.time.LocalDateTime fromDate = null;
+		java.time.LocalDateTime toDate = null;
+
+		if (from != null && !from.trim().isEmpty()) {
+			try {
+				fromDate = java.time.LocalDateTime.parse(from);
+			} catch (Exception e) {
+				try {
+					fromDate = java.time.LocalDate.parse(from).atStartOfDay();
+				} catch (Exception ex) {
+					throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid from date format. Use YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss");
+				}
+			}
+		}
+
+		if (to != null && !to.trim().isEmpty()) {
+			try {
+				toDate = java.time.LocalDateTime.parse(to);
+			} catch (Exception e) {
+				try {
+					toDate = java.time.LocalDate.parse(to).atTime(23, 59, 59, 999999999);
+				} catch (Exception ex) {
+					throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid to date format. Use YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss");
+				}
+			}
+		}
+
+		return adminService.getSystemLogs(fromDate, toDate, status, PageRequest.of(page, size));
 	}
 }

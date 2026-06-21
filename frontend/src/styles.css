@@ -3,58 +3,101 @@
    ============================================= */
 @import 'tailwindcss';
 
+@theme {
+  /* Colors */
+  --color-bg-deep: #030712;
+  --color-bg-body: #060a16;
+  --color-bg-surface: #0b1120;
+  
+  --color-primary: #00f0ff;
+  --color-primary-dim: #00b8d4;
+  --color-secondary: #bf7aff;
+  --color-secondary-dim: #9333ea;
+  --color-accent: #10b981;
+  
+  /* Glass Tokens */
+  --background-glass-card: rgba(10, 17, 32, 0.45);
+  --background-glass-overlay: rgba(8, 12, 24, 0.80);
+  
+  /* Shadows & Glows */
+  --shadow-glass-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-glass-md: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glass-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-glow-cyan: 0 0 20px rgba(0, 240, 255, 0.15);
+  --shadow-glow-violet: 0 0 20px rgba(191, 122, 255, 0.15);
+  
+  /* Z-Index Hierarchy */
+  --z-index-base: 0;
+  --z-index-card: 10;
+  --z-index-dropdown: 100;
+  --z-index-sticky: 1000;
+  --z-index-modal: 2000;
+  --z-index-tooltip: 3000;
+
+  /* Custom Animations */
+  --animate-fade-in-up: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scale-in: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 /* ============ DESIGN TOKENS ============ */
 :root {
   /* Backgrounds */
-  --bg-deep: #060a13;
-  --bg-body: #0a0f1c;
-  --bg-surface: #0f1629;
-  --bg-card: rgba(15, 22, 41, 0.70);
-  --bg-card-solid: #111a2e;
-  --bg-card-hover: rgba(20, 30, 55, 0.85);
-  --bg-input: rgba(15, 20, 38, 0.80);
+  --bg-deep: #030712;
+  --bg-body: #060a16;
+  --bg-surface: #0b1120;
+  --bg-card: rgba(10, 17, 32, 0.45);
+  --bg-card-solid: #0b1120;
+  --bg-card-hover: rgba(15, 23, 42, 0.60);
+  --bg-input: rgba(8, 12, 24, 0.80);
 
   /* Glass */
-  --glass-bg: rgba(15, 22, 45, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-border-hover: rgba(255, 255, 255, 0.14);
+  --glass-bg: rgba(10, 17, 32, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-border-hover: rgba(255, 255, 255, 0.12);
   --glass-blur: 20px;
+  --glass-blur-card: 20px;
+  --glass-blur-overlay: 30px;
+  --background-glass-card: rgba(10, 17, 32, 0.45);
+  --background-glass-overlay: rgba(8, 12, 24, 0.80);
 
   /* Typography */
-  --text-primary: #f1f5f9;
-  --text-secondary: #8892a8;
-  --text-muted: #5a6478;
-  --text-inverse: #0a0f1c;
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-inverse: #030712;
 
   /* Primary: Electric Cyan */
-  --primary: #00d4ff;
-  --primary-dim: #0098cc;
-  --primary-glow: rgba(0, 212, 255, 0.15);
-  --primary-glow-strong: rgba(0, 212, 255, 0.30);
+  --primary: #00f0ff;
+  --primary-dim: #00b8d4;
+  --primary-glow: rgba(0, 240, 255, 0.15);
+  --primary-glow-strong: rgba(0, 240, 255, 0.30);
+  --primary-rgb: 0, 240, 255;
 
   /* Secondary: Violet */
-  --secondary: #a78bfa;
-  --secondary-dim: #7c3aed;
-  --secondary-glow: rgba(167, 139, 250, 0.15);
+  --secondary: #bf7aff;
+  --secondary-dim: #9333ea;
+  --secondary-glow: rgba(191, 122, 255, 0.15);
+  --secondary-rgb: 191, 122, 255;
 
   /* Accent: Emerald */
-  --accent: #34d399;
+  --accent: #10b981;
   --accent-dim: #059669;
-  --accent-glow: rgba(52, 211, 153, 0.15);
+  --accent-glow: rgba(16, 185, 129, 0.15);
+  --accent-rgb: 16, 185, 129;
 
   /* Danger */
-  --danger: #f87171;
+  --danger: #ff6b6b;
   --danger-dim: #dc2626;
-  --danger-glow: rgba(248, 113, 113, 0.15);
+  --danger-glow: rgba(255, 107, 107, 0.15);
 
   /* Warning */
-  --warning: #fbbf24;
+  --warning: #f59e0b;
   --warning-dim: #d97706;
-  --warning-glow: rgba(251, 191, 36, 0.15);
+  --warning-glow: rgba(245, 158, 11, 0.15);
 
   /* Success */
-  --success: #34d399;
-  --success-glow: rgba(52, 211, 153, 0.15);
+  --success: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.15);
 
   /* Borders & Radii */
   --radius: 12px;
@@ -63,25 +106,43 @@
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.45);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.55);
-  --shadow-glow-primary: 0 0 20px rgba(0, 212, 255, 0.20);
-  --shadow-glow-secondary: 0 0 20px rgba(167, 139, 250, 0.20);
-  --shadow-glow-accent: 0 0 20px rgba(52, 211, 153, 0.20);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --shadow-glow-primary: 0 0 20px rgba(0, 240, 255, 0.20);
+  --shadow-glow-secondary: 0 0 20px rgba(191, 122, 255, 0.20);
+  --shadow-glow-accent: 0 0 20px rgba(16, 185, 129, 0.20);
+  --shadow-glass-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-glass-md: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glass-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #00d4ff, #7c3aed);
-  --gradient-secondary: linear-gradient(135deg, #a78bfa, #ec4899);
-  --gradient-accent: linear-gradient(135deg, #34d399, #06b6d4);
-  --gradient-danger: linear-gradient(135deg, #f87171, #fb923c);
-  --gradient-hero: linear-gradient(160deg, #060a13 0%, #0f1629 40%, #0a1628 70%, #060a13 100%);
-  --gradient-card: linear-gradient(145deg, rgba(15, 22, 41, 0.8), rgba(10, 15, 30, 0.6));
-  --gradient-page: linear-gradient(180deg, #0a0f1c 0%, #060a13 100%);
+  --gradient-primary: linear-gradient(135deg, #00f0ff, #9333ea);
+  --gradient-secondary: linear-gradient(135deg, #bf7aff, #ec4899);
+  --gradient-accent: linear-gradient(135deg, #10b981, #06b6d4);
+  --gradient-danger: linear-gradient(135deg, #ff6b6b, #fb923c);
+  --gradient-hero: linear-gradient(160deg, #030712 0%, #0b1120 40%, #060e22 70%, #030712 100%);
+  --gradient-card: linear-gradient(145deg, rgba(10, 17, 32, 0.8), rgba(8, 12, 24, 0.6));
+  --gradient-page: linear-gradient(180deg, #060a16 0%, #030712 100%);
+
+  /* Fluid layout margins and paddings */
+  --layout-padding-y: clamp(1.5rem, 4vw, 3rem);
+  --layout-padding-x: clamp(1rem, 3vw, 2.5rem);
+
+  /* Fluid component spacing scale */
+  --spacing-xs: clamp(0.25rem, 0.6vw, 0.5rem);
+  --spacing-sm: clamp(0.5rem, 1.2vw, 0.75rem);
+  --spacing-md: clamp(0.75rem, 2vw, 1.25rem);
+  --spacing-lg: clamp(1.25rem, 3.5vw, 2rem);
+  --spacing-xl: clamp(1.75rem, 5vw, 3rem);
+  
+  /* Fluid border radii */
+  --radius-fluid-sm: clamp(8px, 1.2vw, 12px);
+  --radius-fluid-lg: clamp(12px, 1.8vw, 16px);
 }
 
-/* ============ GLOBAL RESET ============ */
+/* ============ GLOBAL RESET & SCROLLBAR ============ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -98,21 +159,29 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  
+  /* Firefox Scrollbar Support */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 
-/* Custom Scrollbar */
+/* Webkit Scrollbars (Chrome, Safari, Edge) */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-deep);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  transition: background 0.3s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(0, 240, 255, 0.25); /* Electric Cyan highlight on hover */
 }
 
 /* ============ LINKS ============ */
@@ -145,12 +214,43 @@ button:active {
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
+  transition: border-color 0.3s ease;
 }
 .glass-panel:hover {
   border-color: var(--glass-border-hover);
 }
 
-/* ============ GLOW TEXT ============ */
+/* Tier 1 Glass Card */
+.glass-card {
+  background: var(--background-glass-card);
+  backdrop-filter: blur(var(--glass-blur-card));
+  -webkit-backdrop-filter: blur(var(--glass-blur-card));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass-md);
+  border-radius: 16px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, box-shadow;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-5px) scale(1.005);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--shadow-glass-lg), 0 0 25px rgba(0, 240, 255, 0.08);
+}
+
+/* Tier 2 Glass Overlay (Modals, Popovers, Dropdowns) */
+.glass-overlay {
+  background: var(--background-glass-overlay);
+  backdrop-filter: blur(var(--glass-blur-overlay));
+  -webkit-backdrop-filter: blur(var(--glass-blur-overlay));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-glass-lg);
+  border-radius: 20px;
+}
+
+/* Glow Text Utilities */
 .glow-text {
   background: var(--gradient-primary);
   -webkit-background-clip: text;
@@ -165,15 +265,34 @@ button:active {
   background-clip: text;
 }
 
-/* ============ GLOBAL ANIMATIONS ============ */
+.text-glow-primary {
+  text-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+}
+.text-glow-secondary {
+  text-shadow: 0 0 15px rgba(191, 122, 255, 0.35);
+}
+
+/* ============ SCALABLE STAGGER SYSTEM ============ */
+.stagger-item {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-idx, 0) * 60ms);
+}
+
+/* ============ KEYFRAMES & HARDWARE-ACCELERATED ANIMATIONS ============ */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeInLeft {
@@ -197,8 +316,14 @@ button:active {
 }
 
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes pulse {
@@ -217,8 +342,19 @@ button:active {
 }
 
 @keyframes glowPulse {
-  0%, 100% { box-shadow: 0 0 15px rgba(0, 212, 255, 0.15); }
-  50%      { box-shadow: 0 0 30px rgba(0, 212, 255, 0.30); }
+  0%, 100% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.15); }
+  50%      { box-shadow: 0 0 30px rgba(0, 240, 255, 0.30); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.05);
+  }
 }
 
 @keyframes spin {
@@ -247,8 +383,11 @@ button:active {
 .animate-scale-in {
   animation: scaleIn 0.3s ease-out both;
 }
+.pulse-glow-element {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
 
-/* Staggered children animation */
+/* Staggered children animation (legacy fallback) */
 .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
 .stagger-children > *:nth-child(2) { animation-delay: 60ms; }
 .stagger-children > *:nth-child(3) { animation-delay: 120ms; }
@@ -258,7 +397,7 @@ button:active {
 .stagger-children > *:nth-child(7) { animation-delay: 360ms; }
 .stagger-children > *:nth-child(8) { animation-delay: 420ms; }
 
-/* Card hover effect */
+/* Card hover effect (legacy fallback) */
 .card-hover {
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
@@ -266,4 +405,20 @@ button:active {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
   border-color: var(--glass-border-hover);
+}
+
+/* Workspace Classes */
+.workspace-page {
+  min-height: calc(100vh - 64px);
+  background: var(--bg-body);
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-container {
+  width: 100%;
+  max-width: 1280px; /* Aligns precisely with .navbar-container */
+  margin: 0 auto;
+  padding: var(--layout-padding-y) var(--layout-padding-x);
+  box-sizing: border-box;
 }

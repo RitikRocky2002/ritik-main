@@ -29,10 +29,13 @@ import com.neobank.dto.AdminDashboardDTO;
 import com.neobank.dto.PendingApprovalDTO;
 import com.neobank.dto.TransactionResponse;
 import com.neobank.dto.UserActivityDTO;
+import com.neobank.dto.AdminTransactionAnalyticsDTO;
+import com.neobank.dto.AdminLoanAnalyticsDTO;
 import com.neobank.entity.Account;
 import com.neobank.entity.LoanApplication;
 import com.neobank.entity.Transaction;
 import com.neobank.entity.User;
+import com.neobank.entity.SystemAuditLog;
 import com.neobank.enums.AccountStatus;
 import com.neobank.enums.LoanStatus;
 import com.neobank.enums.Role;
@@ -41,7 +44,9 @@ import com.neobank.repository.AdminDashboardRepository;
 import com.neobank.repository.LoanApplicationRepository;
 import com.neobank.repository.TransactionRepository;
 import com.neobank.repository.UserRepository;
-import com.neobank.security.SessionListener;
+import com.neobank.repository.SystemAuditLogRepository;
+import com.neobank.repository.LoanRepaymentRepository;
+import com.neobank.repository.LoanAccountRepository;
 
 @Service
 public class AdminService {
@@ -62,6 +67,15 @@ public class AdminService {
 
 	@Autowired
 	private LoanApplicationRepository loanApplicationRepository;
+
+	@Autowired
+	private SystemAuditLogRepository systemAuditLogRepository;
+
+	@Autowired
+	private LoanRepaymentRepository loanRepaymentRepository;
+
+	@Autowired
+	private LoanAccountRepository loanAccountRepository;
 
 	@Autowired
 	private AuthService authService;
@@ -112,11 +126,14 @@ public class AdminService {
 		}
 
 		long serverUptimeSeconds = java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000;
-		int activeSessions = SessionListener.getActiveSessions();
+		
+		// Stateless active session count: active users who made a request in the last 15 minutes
+		LocalDateTime timeLimit = LocalDateTime.now().minusMinutes(15);
+		long activeUsers = systemAuditLogRepository.countActiveUsers(timeLimit);
 
 		Map<String, Object> health = new HashMap<>();
 		health.put("dbStatus", dbStatus);
-		health.put("activeSessions", activeSessions);
+		health.put("activeSessions", (int) activeUsers);
 		health.put("serverUptimeSeconds", serverUptimeSeconds);
 
 		return health;
@@ -295,6 +312,122 @@ public class AdminService {
 	public List<TransactionResponse> getRecentTransactions(int size) {
 		return transactionRepository.findAll(PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "transactionDate")))
 				.getContent().stream().map(this::toTransactionResponse).toList();
+	}
+
+	// =========================
+	// SPRINT 5 ANALYTICS & LOGS
+	// =========================
+
+	private LocalDateTime getStartDateForTimeframe(String timeframe) {
+		LocalDateTime now = LocalDateTime.now();
+		if ("7d".equals(timeframe)) {
+			return now.minusDays(6).withHour(0).withMinute(0).withSecond(0).withNano(0);
+		} else if ("30d".equals(timeframe)) {
+			return now.minusDays(29).withHour(0).withMinute(0).withSecond(0).withNano(0);
+		} else if ("YTD".equals(timeframe)) {
+			return now.withDayOfYear(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+		} else {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid timeframe");
+		}
+	}
+
+	@PreAuthorize("hasRole('ADMIN')")
+	public AdminTransactionAnalyticsDTO getTransactionsAnalytics(String timeframe) {
+		if (!"7d".equals(timeframe) && !"30d".equals(timeframe) && !"YTD".equals(timeframe)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid timeframe. Allowed values: 7d, 30d, YTD");
+		}
+
+		LocalDateTime startDate = getStartDateForTimeframe(timeframe);
+		List<Transaction> txs = transactionRepository.findByTransactionDateGreaterThanEqual(startDate);
+
+		BigDecimal totalInflow = BigDecimal.ZERO;
+		BigDecimal totalOutflow = BigDecimal.ZERO;
+		BigDecimal totalAmount = BigDecimal.ZERO;
+		long count = 0;
+
+		Map<String, BigDecimal> dailyVolumesMap = new LinkedHashMap<>();
+
+		java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+		LocalDateTime temp = startDate;
+		LocalDateTime now = LocalDateTime.now();
+		while (!temp.isAfter(now)) {
+			dailyVolumesMap.put(temp.format(dtf), BigDecimal.ZERO);
+			temp = temp.plusDays(1);
+		}
+
+		for (Transaction tx : txs) {
+			BigDecimal amount = tx.getAmount() != null ? tx.getAmount() : BigDecimal.ZERO;
+			totalAmount = totalAmount.add(amount);
+			count++;
+
+			if (tx.getTransactionType() == com.neobank.enums.TransactionType.CREDIT) {
+				totalInflow = totalInflow.add(amount);
+			} else if (tx.getTransactionType() == com.neobank.enums.TransactionType.DEBIT) {
+				totalOutflow = totalOutflow.add(amount);
+			} else if (tx.getTransactionType() == com.neobank.enums.TransactionType.TRANSFER) {
+				if (tx.getDescription() != null) {
+					if (tx.getDescription().contains("Transfer from")) {
+						totalInflow = totalInflow.add(amount);
+					} else if (tx.getDescription().contains("Transfer to")) {
+						totalOutflow = totalOutflow.add(amount);
+					}
+				}
+			}
+
+			String dateStr = tx.getTransactionDate().format(dtf);
+			if (dailyVolumesMap.containsKey(dateStr)) {
+				dailyVolumesMap.put(dateStr, dailyVolumesMap.get(dateStr).add(amount));
+			} else {
+				dailyVolumesMap.put(dateStr, amount);
+			}
+		}
+
+		BigDecimal averageTicketSize = count > 0 
+				? totalAmount.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP) 
+				: BigDecimal.ZERO.setScale(2);
+
+		List<Map<String, Object>> dailyVolumes = new ArrayList<>();
+		for (Map.Entry<String, BigDecimal> entry : dailyVolumesMap.entrySet()) {
+			dailyVolumes.add(Map.of("date", entry.getKey(), "volume", entry.getValue().setScale(2, RoundingMode.HALF_UP)));
+		}
+
+		return new AdminTransactionAnalyticsDTO(dailyVolumes, averageTicketSize.setScale(2, RoundingMode.HALF_UP), totalInflow.setScale(2, RoundingMode.HALF_UP), totalOutflow.setScale(2, RoundingMode.HALF_UP));
+	}
+
+	@PreAuthorize("hasRole('ADMIN')")
+	public AdminLoanAnalyticsDTO getLoansAnalytics(String timeframe) {
+		if (!"7d".equals(timeframe) && !"30d".equals(timeframe) && !"YTD".equals(timeframe)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid timeframe. Allowed values: 7d, 30d, YTD");
+		}
+
+		LocalDateTime startDate = getStartDateForTimeframe(timeframe);
+		List<LoanApplication> apps = loanApplicationRepository.findByAppliedAtGreaterThanEqual(startDate);
+
+		Map<String, Map<String, Long>> distribution = new HashMap<>();
+		for (com.neobank.enums.LoanStatus status : com.neobank.enums.LoanStatus.values()) {
+			distribution.put(status.name(), new HashMap<>());
+		}
+
+		for (LoanApplication app : apps) {
+			String status = app.getStatus().name();
+			String product = app.getLoanProduct() != null ? app.getLoanProduct().getProductName() : "Unknown";
+
+			Map<String, Long> productMap = distribution.get(status);
+			productMap.put(product, productMap.getOrDefault(product, 0L) + 1);
+		}
+
+		long npaCount = loanRepaymentRepository.countOverdueLoanAccounts();
+		long totalLoans = loanAccountRepository.count();
+		double npaRatio = totalLoans > 0 ? ((double) npaCount / totalLoans) * 100.0 : 0.0;
+		npaRatio = Math.round(npaRatio * 100.0) / 100.0;
+
+		return new AdminLoanAnalyticsDTO(distribution, npaCount, npaRatio);
+	}
+
+	@PreAuthorize("hasRole('ADMIN')")
+	public Page<SystemAuditLog> getSystemLogs(LocalDateTime from, LocalDateTime to, Integer status, Pageable pageable) {
+		return systemAuditLogRepository.findFilteredLogs(status, from, to, pageable);
 	}
 
 	// =========================

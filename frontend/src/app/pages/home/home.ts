@@ -1,6 +1,6 @@
 import { NgFor } from '@angular/common';
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 interface Feature {
   icon: string;
@@ -17,7 +17,7 @@ interface Stat {
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
-  imports: [NgFor],
+  imports: [NgFor, RouterLink],
 })
 export class HomeComponent {
   features: Feature[] = [

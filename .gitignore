@@ -118,3 +118,6 @@ Thumbs.db
 .env
 .env.*
 *.local
+
+
+.agents

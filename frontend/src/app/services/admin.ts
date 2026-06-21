@@ -98,4 +98,20 @@ export class AdminService {
   getUsersPaginated(page: number, size: number): Observable<any> {
     return this.http.get<any>(`${this.API_URL}/users?page=${page}&size=${size}`);
   }
+
+  getTransactionAnalytics(timeframe = '7d'): Observable<any> {
+    return this.http.get<any>(`${this.API_URL}/analytics/transactions?timeframe=${timeframe}`);
+  }
+
+  getLoanAnalytics(timeframe = '7d'): Observable<any> {
+    return this.http.get<any>(`${this.API_URL}/analytics/loans?timeframe=${timeframe}`);
+  }
+
+  getSystemLogs(from?: string, to?: string, status?: number, page = 0, size = 10): Observable<any> {
+    let url = `${this.API_URL}/system-logs?page=${page}&size=${size}`;
+    if (from) url += `&from=${from}`;
+    if (to) url += `&to=${to}`;
+    if (status !== undefined && status !== null) url += `&status=${status}`;
+    return this.http.get<any>(url);
+  }
 }

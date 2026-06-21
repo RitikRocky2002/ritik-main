@@ -34,7 +34,29 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
-  readonly activeTab = signal<'approvals' | 'accounts' | 'users' | 'transactions' | 'health'>('approvals');
+  readonly activeTab = signal<'approvals' | 'accounts' | 'users' | 'transactions' | 'health' | 'analytics' | 'logs'>('approvals');
+
+  // Analytics
+  readonly transactionChartRef = viewChild<ElementRef<HTMLCanvasElement>>('transactionChart');
+  readonly loanChartRef = viewChild<ElementRef<HTMLCanvasElement>>('loanChart');
+  private transactionChartInstance: Chart | null = null;
+  private loanChartInstance: Chart | null = null;
+  readonly transactionTimeframe = signal<'7d' | '30d' | 'YTD'>('7d');
+  readonly loanTimeframe = signal<'7d' | '30d' | 'YTD'>('7d');
+
+  // Logs
+  readonly logsErrorChartRef = viewChild<ElementRef<HTMLCanvasElement>>('logsErrorChart');
+  readonly logsLatencyChartRef = viewChild<ElementRef<HTMLCanvasElement>>('logsLatencyChart');
+  private logsErrorChartInstance: Chart | null = null;
+  private logsLatencyChartInstance: Chart | null = null;
+  readonly logs = signal<any[]>([]);
+  readonly logsFrom = signal<string>('');
+  readonly logsTo = signal<string>('');
+  readonly logsStatus = signal<number | null>(null);
+  readonly logsPage = signal(0);
+  readonly logsPageSize = signal(10);
+  readonly totalLogsCount = signal(0);
+  readonly totalLogsPages = signal(0);
 
   // Stats & Health
   readonly stats = signal<any | null>(null);
@@ -121,10 +143,17 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
-  setActiveTab(tab: 'approvals' | 'accounts' | 'users' | 'transactions' | 'health'): void {
+  setActiveTab(tab: 'approvals' | 'accounts' | 'users' | 'transactions' | 'health' | 'analytics' | 'logs'): void {
     this.activeTab.set(tab);
     if (tab === 'accounts') {
       setTimeout(() => this.renderAccountChart(), 100);
+    } else if (tab === 'analytics') {
+      setTimeout(() => {
+        this.loadTransactionAnalytics();
+        this.loadLoanAnalytics();
+      }, 100);
+    } else if (tab === 'logs') {
+      this.loadSystemLogs();
     }
   }
 
@@ -333,5 +362,227 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
 
   getCurrentUserEmail(): string | null {
     return this.auth.getUserEmail();
+  }
+
+  // =======================
+  // SPRINT 5 NEW ANALYTICS & LOGS METHODS
+  // =======================
+
+  loadTransactionAnalytics(): void {
+    this.adminService.getTransactionAnalytics(this.transactionTimeframe()).subscribe({
+      next: (data) => {
+        this.renderTransactionChart(data);
+      },
+      error: () => this.errorMessage.set('Failed to load transaction analytics.')
+    });
+  }
+
+  setTransactionTimeframe(tf: '7d' | '30d' | 'YTD'): void {
+    this.transactionTimeframe.set(tf);
+    this.loadTransactionAnalytics();
+  }
+
+  loadLoanAnalytics(): void {
+    this.adminService.getLoanAnalytics(this.loanTimeframe()).subscribe({
+      next: (data) => {
+        this.renderLoanChart(data);
+      },
+      error: () => this.errorMessage.set('Failed to load loan analytics.')
+    });
+  }
+
+  setLoanTimeframe(tf: '7d' | '30d' | 'YTD'): void {
+    this.loanTimeframe.set(tf);
+    this.loadLoanAnalytics();
+  }
+
+  loadSystemLogs(): void {
+    this.isLoading.set(true);
+    this.adminService.getSystemLogs(
+      this.logsFrom() || undefined,
+      this.logsTo() || undefined,
+      this.logsStatus() ?? undefined,
+      this.logsPage(),
+      this.logsPageSize()
+    ).subscribe({
+      next: (res) => {
+        this.logs.set(res.content || []);
+        this.totalLogsCount.set(res.totalElements || 0);
+        this.totalLogsPages.set(res.totalPages || 0);
+        this.isLoading.set(false);
+        setTimeout(() => this.renderLogsCharts(res.content || []), 100);
+      },
+      error: () => {
+        this.errorMessage.set('Failed to load system logs.');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  filterLogs(): void {
+    this.logsPage.set(0);
+    this.loadSystemLogs();
+  }
+
+  clearLogsFilter(): void {
+    this.logsFrom.set('');
+    this.logsTo.set('');
+    this.logsStatus.set(null);
+    this.logsPage.set(0);
+    this.loadSystemLogs();
+  }
+
+  nextLogsPage(): void {
+    if (this.logsPage() < this.totalLogsPages() - 1) {
+      this.logsPage.update(p => p + 1);
+      this.loadSystemLogs();
+    }
+  }
+
+  prevLogsPage(): void {
+    if (this.logsPage() > 0) {
+      this.logsPage.update(p => p - 1);
+      this.loadSystemLogs();
+    }
+  }
+
+  private renderTransactionChart(data: any): void {
+    const canvas = this.transactionChartRef()?.nativeElement;
+    if (!canvas) return;
+    if (this.transactionChartInstance) this.transactionChartInstance.destroy();
+
+    const labels = data.dailyVolumes.map((v: any) => v.date);
+    const volumes = data.dailyVolumes.map((v: any) => v.volume);
+
+    this.transactionChartInstance = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Transaction Volume (₹)',
+          data: volumes,
+          borderColor: '#00d4ff',
+          backgroundColor: 'rgba(0, 212, 255, 0.1)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { ticks: { color: '#8892a8' }, grid: { display: false } },
+          y: { ticks: { color: '#8892a8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  private renderLoanChart(data: any): void {
+    const canvas = this.loanChartRef()?.nativeElement;
+    if (!canvas) return;
+    if (this.loanChartInstance) this.loanChartInstance.destroy();
+
+    const statuses = ['PENDING', 'APPROVED', 'REJECTED'];
+    const productsSet = new Set<string>();
+    statuses.forEach(status => {
+      const prodMap = data.loanDistribution[status] || {};
+      Object.keys(prodMap).forEach(k => productsSet.add(k));
+    });
+    const products = Array.from(productsSet);
+
+    const datasets = statuses.map((status, index) => {
+      const colors = ['#f59e0b', '#10b981', '#ef4444'];
+      return {
+        label: status,
+        data: products.map(prod => (data.loanDistribution[status] || {})[prod] || 0),
+        backgroundColor: colors[index]
+      };
+    });
+
+    this.loanChartInstance = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: products.length > 0 ? products : ['No Loans'],
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#8892a8' } }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: '#8892a8' }, grid: { display: false } },
+          y: { stacked: true, ticks: { color: '#8892a8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  private renderLogsCharts(logsList: any[]): void {
+    const errorCanvas = this.logsErrorChartRef()?.nativeElement;
+    const latencyCanvas = this.logsLatencyChartRef()?.nativeElement;
+
+    if (errorCanvas) {
+      if (this.logsErrorChartInstance) this.logsErrorChartInstance.destroy();
+      const total = logsList.length;
+      const errors = logsList.filter(l => l.responseStatus >= 400).length;
+      const success = total - errors;
+
+      this.logsErrorChartInstance = new Chart(errorCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Success', 'Errors'],
+          datasets: [{
+            data: [success, errors],
+            backgroundColor: ['#10b981', '#ef4444']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#8892a8' } }
+          }
+        }
+      });
+    }
+
+    if (latencyCanvas) {
+      if (this.logsLatencyChartInstance) this.logsLatencyChartInstance.destroy();
+      const recentLogs = [...logsList].reverse();
+      const labels = recentLogs.map((_, i) => `#${i + 1}`);
+      const latencies = recentLogs.map(l => l.executionTimeMs);
+
+      this.logsLatencyChartInstance = new Chart(latencyCanvas, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Latency (ms)',
+            data: latencies,
+            borderColor: '#a78bfa',
+            backgroundColor: 'rgba(167, 139, 250, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { display: false },
+            y: { ticks: { color: '#8892a8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
   }
 }

@@ -1,14 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpInterceptorFn } from '@angular/common/http';
+import { Router } from '@angular/router';
 
-import { jwtInterceptor } from './jwt-interceptor';
+import { JwtInterceptor } from './jwt-interceptor';
+import { Auth } from '../services/auth';
 
-describe('jwtInterceptor', () => {
-  const interceptor: HttpInterceptorFn = (req, next) => 
-    TestBed.runInInjectionContext(() => jwtInterceptor(req, next));
+describe('JwtInterceptor', () => {
+  let interceptor: JwtInterceptor;
+  let authServiceSpy: any;
+  let routerSpy: any;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    authServiceSpy = {
+      getToken: () => 'fake-token',
+      logout: () => {}
+    };
+    routerSpy = {
+      navigate: () => {},
+      url: '/dashboard'
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        JwtInterceptor,
+        { provide: Auth, useValue: authServiceSpy },
+        { provide: Router, useValue: routerSpy }
+      ]
+    });
+    interceptor = TestBed.inject(JwtInterceptor);
   });
 
   it('should be created', () => {

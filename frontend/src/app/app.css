@@ -3,7 +3,27 @@
   display: block;
 }
 
-/* Smooth transition for routed content */
+/* Premium Slide-Up + Blur Animation */
+@keyframes layoutTransitionReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Target routed component host elements */
 router-outlet + * {
-  animation: fadeIn 0.35s ease-out;
+  display: block;
+  animation: layoutTransitionReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  
+  /* Hardware Acceleration Optimization */
+  will-change: transform, opacity, filter;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }

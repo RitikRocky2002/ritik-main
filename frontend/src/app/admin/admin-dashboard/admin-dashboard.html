@@ -114,6 +114,22 @@
       >
         System Health
       </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'analytics'"
+        (click)="setActiveTab('analytics')"
+      >
+        Analytics
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'logs'"
+        (click)="setActiveTab('logs')"
+      >
+        System Logs
+      </button>
     </div>
 
     <!-- TAB: Pending Approvals -->
@@ -396,9 +412,9 @@
 
             <div class="health-card">
               <span class="health-card-icon">👥</span>
-              <h4>Active HTTP Sessions</h4>
+              <h4>Active Users (Last 15m)</h4>
               <span class="health-metric">{{ health()?.activeSessions }}</span>
-              <p class="health-desc">Current count of active user and admin browser sessions.</p>
+              <p class="health-desc">Stateless count of distinct users active in the last 15 minutes.</p>
             </div>
 
             <div class="health-card">
@@ -407,6 +423,153 @@
               <span class="health-metric-small">{{ formatUptime(health()?.serverUptimeSeconds) }}</span>
               <p class="health-desc">Elapsed uptime of the application server container process.</p>
             </div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- TAB: Analytics -->
+    @if (activeTab() === 'analytics') {
+      <section class="tab-content animate-fade-in">
+        <div class="analytics-grid">
+          <!-- Card 1: Transactions -->
+          <div class="chart-card large">
+            <div class="chart-header flex justify-between items-center">
+              <div>
+                <h3>Platform Transaction Volumes</h3>
+                <p class="chart-subtitle">Real-time daily transaction velocity aggregation</p>
+              </div>
+              <div class="timeframe-selector">
+                <button type="button" [class.active]="transactionTimeframe() === '7d'" (click)="setTransactionTimeframe('7d')">7D</button>
+                <button type="button" [class.active]="transactionTimeframe() === '30d'" (click)="setTransactionTimeframe('30d')">30D</button>
+                <button type="button" [class.active]="transactionTimeframe() === 'YTD'" (click)="setTransactionTimeframe('YTD')">YTD</button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas #transactionChart></canvas>
+            </div>
+          </div>
+
+          <!-- Card 2: Loans -->
+          <div class="chart-card large">
+            <div class="chart-header flex justify-between items-center">
+              <div>
+                <h3>Loan Distribution & NPA Ratio</h3>
+                <p class="chart-subtitle">Loans grouped by approval status and product type</p>
+              </div>
+              <div class="timeframe-selector">
+                <button type="button" [class.active]="loanTimeframe() === '7d'" (click)="setLoanTimeframe('7d')">7D</button>
+                <button type="button" [class.active]="loanTimeframe() === '30d'" (click)="setLoanTimeframe('30d')">30D</button>
+                <button type="button" [class.active]="loanTimeframe() === 'YTD'" (click)="setLoanTimeframe('YTD')">YTD</button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas #loanChart></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- TAB: System Logs -->
+    @if (activeTab() === 'logs') {
+      <section class="tab-content animate-fade-in">
+        <!-- Logs Health Charts (Mini charts row) -->
+        <div class="logs-health-row">
+          <div class="logs-health-chart-card">
+            <h4>API Status Code Distribution</h4>
+            <div class="mini-chart-container">
+              <canvas #logsErrorChart></canvas>
+            </div>
+          </div>
+          <div class="logs-health-chart-card">
+            <h4>Request Latency Trend</h4>
+            <div class="mini-chart-container">
+              <canvas #logsLatencyChart></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar flex wrap gap-4 items-center">
+          <div class="filter-group">
+            <label for="logFrom">From:</label>
+            <input type="date" id="logFrom" [value]="logsFrom()" (input)="logsFrom.set($any($event.target).value)">
+          </div>
+          <div class="filter-group">
+            <label for="logTo">To:</label>
+            <input type="date" id="logTo" [value]="logsTo()" (input)="logsTo.set($any($event.target).value)">
+          </div>
+          <div class="filter-group">
+            <label for="logStatus">HTTP Status:</label>
+            <input type="number" id="logStatus" placeholder="e.g. 200, 403" [value]="logsStatus()" (input)="logsStatus.set($any($event.target).value ? +$any($event.target).value : null)">
+          </div>
+          <div class="filter-actions flex gap-2">
+            <button class="action-btn approve-btn" type="button" (click)="filterLogs()">Filter</button>
+            <button class="action-btn reject-btn" type="button" (click)="clearLogsFilter()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Logs Table -->
+        @if (logs().length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">📝</span>
+            <h3>No system logs found</h3>
+            <p>Adjust your search filters and try again.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th>Status</th>
+                  <th>Latency</th>
+                  <th>Acting User ID</th>
+                  <th>Error Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (log of logs(); track log.id) {
+                  <tr>
+                    <td>{{ log.eventTimestamp | date : 'medium' }}</td>
+                    <td class="mono"><strong>{{ log.httpMethod }}</strong></td>
+                    <td class="mono">{{ log.endpoint }}</td>
+                    <td>
+                      <span 
+                        class="status-chip"
+                        [class.active]="log.responseStatus >= 200 && log.responseStatus < 300"
+                        [class.inactive]="log.responseStatus >= 400"
+                      >
+                        {{ log.responseStatus }}
+                      </span>
+                    </td>
+                    <td>{{ log.executionTimeMs }} ms</td>
+                    <td>{{ log.actingUserId || 'Anonymous' }}</td>
+                    <td class="error-msg-col" [attr.title]="log.errorMessage">{{ log.errorMessage || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-container">
+            <button 
+              type="button" 
+              class="page-btn" 
+              [disabled]="logsPage() === 0" 
+              (click)="prevLogsPage()"
+            >◀ Prev</button>
+            <span class="page-info">Page {{ logsPage() + 1 }} of {{ totalLogsPages() }} (Total: {{ totalLogsCount() }})</span>
+            <button 
+              type="button" 
+              class="page-btn" 
+              [disabled]="logsPage() >= totalLogsPages() - 1" 
+              (click)="nextLogsPage()"
+            >Next ▶</button>
           </div>
         }
       </section>

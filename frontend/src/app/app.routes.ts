@@ -12,6 +12,7 @@ import { AuthGuard } from './guards/auth-guard';
 import { AdminGuard } from './guards/admin-guard';
 import { HomeComponent } from './pages/home/home';
 import { GuestGuard } from './guards/guest-guard';
+import { ContactComponent } from './pages/contact/contact';
 
 // Sprint 3 Loan Components
 import { ApplyLoanComponent } from './loans/apply/apply';
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: '', component: HomeComponent, canActivate: [GuestGuard] },
   { path: 'login', component: LoginComponent, canActivate: [GuestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [GuestGuard] },
+  { path: 'contact', component: ContactComponent },
 
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'insights', component: InsightsDashboardComponent, canActivate: [AuthGuard] },

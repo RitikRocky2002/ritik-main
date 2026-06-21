@@ -1,13 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpClient } from '@angular/common/http';
 
-import { Admin } from './admin';
+import { AdminService } from './admin';
 
-describe('Admin', () => {
-  let service: Admin;
+describe('AdminService', () => {
+  let service: AdminService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Admin);
+    TestBed.configureTestingModule({
+      providers: [
+        AdminService,
+        { provide: HttpClient, useValue: {} }
+      ]
+    });
+    service = TestBed.inject(AdminService);
   });
 
   it('should be created', () => {

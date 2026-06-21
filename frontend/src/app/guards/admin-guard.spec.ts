@@ -1,17 +1,34 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
+import { Router } from '@angular/router';
 
-import { adminGuard } from './admin-guard';
+import { AdminGuard } from './admin-guard';
+import { Auth } from '../services/auth';
 
-describe('adminGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) => 
-      TestBed.runInInjectionContext(() => adminGuard(...guardParameters));
+describe('AdminGuard', () => {
+  let guard: AdminGuard;
+  let authServiceSpy: any;
+  let routerSpy: any;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    authServiceSpy = {
+      isLoggedIn: () => true,
+      isAdmin: () => true
+    };
+    routerSpy = {
+      navigate: () => {}
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        AdminGuard,
+        { provide: Auth, useValue: authServiceSpy },
+        { provide: Router, useValue: routerSpy }
+      ]
+    });
+    guard = TestBed.inject(AdminGuard);
   });
 
   it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+    expect(guard).toBeTruthy();
   });
 });

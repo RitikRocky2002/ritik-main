@@ -19,4 +19,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
 	@org.springframework.data.jpa.repository.Query("SELECT t FROM Transaction t JOIN t.account a WHERE a.user.id = :userId ORDER BY t.transactionDate DESC")
 	List<Transaction> findRecentTransactionsByUserId(@org.springframework.data.repository.query.Param("userId") Long userId, org.springframework.data.domain.Pageable pageable);
+
+	List<Transaction> findByTransactionDateGreaterThanEqual(LocalDateTime startDate);
 }

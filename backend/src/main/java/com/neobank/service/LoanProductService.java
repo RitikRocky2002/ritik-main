@@ -20,6 +20,7 @@ public class LoanProductService {
     @Autowired
     private LoanProductRepository loanProductRepository;
 
+    @org.springframework.cache.annotation.Cacheable(value = "loanProducts", key = "'all'")
     @Transactional(readOnly = true)
     public List<LoanProductDTO> getAllProducts() {
         return loanProductRepository.findAll().stream()
@@ -34,6 +35,7 @@ public class LoanProductService {
         return toDTO(product);
     }
 
+    @org.springframework.cache.annotation.CacheEvict(value = "loanProducts", allEntries = true)
     @Transactional
     public LoanProductDTO createProduct(LoanProductDTO dto) {
         if (loanProductRepository.existsByProductName(dto.getProductName())) {

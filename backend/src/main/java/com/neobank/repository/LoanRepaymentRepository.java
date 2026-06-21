@@ -14,4 +14,7 @@ public interface LoanRepaymentRepository extends JpaRepository<LoanRepayment, Lo
     Page<LoanRepayment> findAllByLoanAccountIdAndPaymentStatus(Long loanAccountId, RepaymentStatus paymentStatus, Pageable pageable);
     List<LoanRepayment> findAllByLoanAccountId(Long loanAccountId);
     List<LoanRepayment> findAllByPaymentStatusAndDueDateBefore(RepaymentStatus paymentStatus, LocalDate date);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(DISTINCT lr.loanAccount.id) FROM LoanRepayment lr WHERE lr.paymentStatus = com.neobank.enums.RepaymentStatus.OVERDUE")
+    long countOverdueLoanAccounts();
 }

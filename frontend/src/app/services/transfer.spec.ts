@@ -1,13 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpClient } from '@angular/common/http';
 
-import { Transfer } from './transfer';
+import { TransferService } from './transfer';
+import { AccountService } from './account';
 
-describe('Transfer', () => {
-  let service: Transfer;
+describe('TransferService', () => {
+  let service: TransferService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Transfer);
+    TestBed.configureTestingModule({
+      providers: [
+        TransferService,
+        { provide: HttpClient, useValue: {} },
+        { provide: AccountService, useValue: {} }
+      ]
+    });
+    service = TestBed.inject(TransferService);
   });
 
   it('should be created', () => {

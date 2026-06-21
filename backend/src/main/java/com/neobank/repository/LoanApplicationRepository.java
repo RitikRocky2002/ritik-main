@@ -10,4 +10,5 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
     List<LoanApplication> findAllByUserId(Long userId);
     List<LoanApplication> findAllByStatus(LoanStatus status);
     boolean existsByUserIdAndLoanProductIdAndStatus(Long userId, Long loanProductId, LoanStatus status);
+    List<LoanApplication> findByAppliedAtGreaterThanEqual(java.time.LocalDateTime startDate);
 }

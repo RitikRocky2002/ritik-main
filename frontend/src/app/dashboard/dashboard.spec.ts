@@ -1,18 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
-import { Dashboard } from './dashboard';
+import { DashboardComponent } from './dashboard';
+import { AccountService } from '../services/account';
+import { TransferService } from '../services/transfer';
+import { Auth } from '../services/auth';
 
-describe('Dashboard', () => {
-  let component: Dashboard;
-  let fixture: ComponentFixture<Dashboard>;
+describe('DashboardComponent', () => {
+  let component: DashboardComponent;
+  let fixture: ComponentFixture<DashboardComponent>;
 
   beforeEach(async () => {
+    const accountServiceSpy = {
+      getMyAccounts: () => of([]),
+      accounts$: of([])
+    };
+    const transferServiceSpy = {};
+    const authSpy = {
+      isAdmin: () => false
+    };
+
     await TestBed.configureTestingModule({
-      imports: [Dashboard]
+      imports: [DashboardComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AccountService, useValue: accountServiceSpy },
+        { provide: TransferService, useValue: transferServiceSpy },
+        { provide: Auth, useValue: authSpy }
+      ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Dashboard);
+    fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -140,3 +140,24 @@ CREATE TABLE loan_repayments (
     CONSTRAINT fk_loan_repayments_accounts FOREIGN KEY (loan_account_id) REFERENCES loan_accounts(id) ON DELETE CASCADE,
     UNIQUE KEY uq_repayment (loan_account_id, instalment_number)
 );
+
+-- =============================================
+-- SPRINT 5: Advanced Analytics & Logs
+-- =============================================
+CREATE TABLE system_audit_log (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    endpoint VARCHAR(500) NOT NULL,
+    http_method VARCHAR(10) NOT NULL,
+    response_status INT NOT NULL,
+    execution_time_ms BIGINT NOT NULL,
+    acting_user_id BIGINT NULL,
+    event_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    error_message VARCHAR(1000) NULL,
+    INDEX idx_audit_status (response_status),
+    INDEX idx_audit_timestamp (event_timestamp)
+);
+
+-- Performance Indexes (Sprint 5 NFR-1)
+ALTER TABLE transactions ADD INDEX idx_txn_account_date (account_id, transaction_date);
+ALTER TABLE transactions ADD INDEX idx_txn_date (transaction_date);
+

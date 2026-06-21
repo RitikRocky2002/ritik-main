@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════
-   NeoBank360 — Glassmorphic Navbar
+   NeoBank360 — Redesigned Glassmorphic Navbar
    ═══════════════════════════════════════════════ */
 
 /* ── Navbar Shell ─────────────────────────────── */
@@ -7,16 +7,23 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(10, 15, 28, 0.80);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10, 15, 28, 0.70);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              border-bottom-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .navbar:hover {
-  background: rgba(10, 15, 28, 0.88);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+  background: rgba(10, 15, 28, 0.78);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+              0 0 20px rgba(0, 212, 255, 0.05),
+              inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 /* ── Container ────────────────────────────────── */
@@ -29,84 +36,155 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  position: relative;
 }
 
 /* ── Brand ────────────────────────────────────── */
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   text-decoration: none;
   flex-shrink: 0;
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: var(--gradient-primary);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.6px;
-  box-shadow: 0 0 16px rgba(0, 212, 255, 0.25),
-              0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.25),
+              inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+              box-shadow 0.4s ease;
+}
+
+/* Brand Shimmer Sweep Animation */
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 45%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 55%
+  );
+  transform: rotate(45deg);
+  transition: transform 0.6s ease;
+}
+
+.brand:hover .brand-mark::after {
+  transform: translate(50%, 50%) rotate(45deg);
 }
 
 .brand:hover .brand-mark {
-  transform: scale(1.1) rotate(-3deg);
-  box-shadow: 0 0 24px rgba(0, 212, 255, 0.4),
-              0 4px 12px rgba(0, 0, 0, 0.3);
+  transform: scale(1.08) rotate(-4deg);
+  box-shadow: 0 0 28px rgba(0, 212, 255, 0.45),
+              0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .brand-text {
   color: var(--text-primary);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  font-family: 'Outfit', 'Inter', sans-serif;
-  transition: color 0.2s ease;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.5px;
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  align-items: center;
 }
 
 .brand-360 {
-  font-weight: 400;
-  color: var(--text-muted);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  margin-left: 2px;
 }
 
-/* ── Menu Toggle (mobile) ─────────────────────── */
+/* ── Menu Toggle (Mobile Hamburger) ───────────── */
 .menu-toggle {
   display: none;
+  background: transparent;
   border: none;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
-  font-size: 22px;
   cursor: pointer;
-  padding: 8px 10px;
-  border-radius: 10px;
-  line-height: 1;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 12px;
+  border-radius: var(--radius);
+  transition: background-color 0.25s ease;
+  border: 1px solid transparent;
 }
 
 .menu-toggle:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.menu-icon {
-  display: inline-block;
-  transition: transform 0.25s ease;
+.hamburger-box {
+  width: 22px;
+  height: 16px;
+  display: block;
+  position: relative;
 }
 
-.menu-icon.menu-open {
-  transform: rotate(90deg);
+.hamburger-inner,
+.hamburger-inner::before,
+.hamburger-inner::after {
+  width: 22px;
+  height: 2px;
+  background-color: var(--text-secondary);
+  position: absolute;
+  border-radius: var(--radius-full);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              top 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Nav Links Container ──────────────────────── */
+.hamburger-inner {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hamburger-inner::before {
+  content: '';
+  top: -7px;
+  left: 0;
+}
+
+.hamburger-inner::after {
+  content: '';
+  top: 7px;
+  left: 0;
+}
+
+/* Hamburger Open States */
+.hamburger-inner.open {
+  background-color: transparent !important;
+}
+
+.hamburger-inner.open::before {
+  transform: rotate(45deg);
+  top: 0;
+  background-color: var(--text-primary);
+}
+
+.hamburger-inner.open::after {
+  transform: rotate(-45deg);
+  top: 0;
+  background-color: var(--text-primary);
+}
+
+/* ── Nav Links Container (Desktop) ────────────── */
 .nav-links {
   display: flex;
   align-items: center;
@@ -118,7 +196,7 @@
   width: 1px;
   height: 24px;
   background: rgba(255, 255, 255, 0.08);
-  margin: 0 8px;
+  margin: 0 10px;
   flex-shrink: 0;
 }
 
@@ -126,97 +204,124 @@
 .nav-link {
   text-decoration: none;
   color: var(--text-secondary);
-  padding: 7px 14px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
   font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: 0.01em;
-  transition: all 0.2s ease;
+  letter-spacing: 0.015em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
   position: relative;
-  font-family: 'Inter', 'Outfit', sans-serif;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid transparent;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-link-icon {
-  font-size: 13px;
-  margin-right: 4px;
-  opacity: 0.75;
+  font-size: 14px;
+  transition: transform 0.25s ease;
 }
 
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.03);
+}
+
+.nav-link:hover .nav-link-icon {
+  transform: translateY(-1px);
 }
 
 .nav-link:active {
   transform: scale(0.97);
 }
 
-/* ── Active Link ──────────────────────────────── */
+/* ── Active Link (Pill Glow) ──────────────────── */
 .active-link {
-  background: var(--primary-glow);
-  color: var(--primary);
+  background: rgba(0, 212, 255, 0.08) !important;
+  border-color: rgba(0, 212, 255, 0.15) !important;
+  color: var(--primary) !important;
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 0 var(--primary);
+  box-shadow: 0 4px 15px rgba(0, 212, 255, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .active-link:hover {
-  background: rgba(0, 212, 255, 0.18);
-  color: var(--primary);
+  background: rgba(0, 212, 255, 0.12) !important;
+  border-color: rgba(0, 212, 255, 0.25) !important;
+  color: var(--primary) !important;
 }
 
 .active-link .nav-link-icon {
+  transform: scale(1.1);
+}
+
+/* ── Register Link (Call-To-Action) ───────────── */
+.nav-link-register {
+  background: var(--gradient-primary);
+  border: none;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-link-register::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.nav-link-register:hover::before {
   opacity: 1;
 }
 
-/* ── Register Link (special style for guest) ──── */
-.nav-link-register {
-  background: rgba(0, 212, 255, 0.08);
-  border: 1px solid rgba(0, 212, 255, 0.15);
-  color: var(--primary);
-  font-weight: 600;
-}
-
 .nav-link-register:hover {
-  background: rgba(0, 212, 255, 0.14);
-  border-color: rgba(0, 212, 255, 0.25);
-  color: var(--primary);
-  box-shadow: 0 0 12px rgba(0, 212, 255, 0.1);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+  transform: translateY(-1px);
 }
 
-/* ── User Email Pill ──────────────────────────── */
+/* ── User Profile Glass Badge ─────────────────── */
 .nav-user {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
   margin-left: 4px;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: all 0.25s ease;
 }
 
 .nav-user:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .user-glow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
   background: var(--success);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
-  animation: glowPulse 2.5s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--success);
+  animation: glowPulse 2s ease-in-out infinite;
   flex-shrink: 0;
 }
 
 .user-email {
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
-  max-width: 180px;
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -225,27 +330,28 @@
 /* ── Logout Button ────────────────────────────── */
 .logout-btn {
   border: none;
-  background: transparent;
+  background: rgba(248, 113, 113, 0.04);
+  border: 1px solid rgba(248, 113, 113, 0.1);
   color: var(--danger);
-  padding: 7px 16px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
   margin-left: 4px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-family: 'Inter', 'Outfit', sans-serif;
-  border: 1px solid transparent;
+  gap: 6px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .logout-btn:hover {
-  background: rgba(248, 113, 113, 0.1);
-  border-color: rgba(248, 113, 113, 0.15);
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.25);
+  color: var(--danger);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(248, 113, 113, 0.1);
+  box-shadow: 0 4px 12px rgba(248, 113, 113, 0.15);
 }
 
 .logout-btn:active {
@@ -254,7 +360,7 @@
 
 .logout-icon {
   font-size: 14px;
-  transition: transform 0.2s ease;
+  transition: transform 0.25s ease;
 }
 
 .logout-btn:hover .logout-icon {
@@ -262,66 +368,89 @@
 }
 
 /* ═══════════════════════════════════════════════
-   Responsive — Mobile (≤ 860px)
+   Responsive — Mobile (≤ 860px Breakpoint)
    ═══════════════════════════════════════════════ */
 @media (max-width: 860px) {
   .navbar-container {
-    padding: 0 16px;
-    min-height: 58px;
+    padding: 0 20px;
+    min-height: 60px;
   }
 
   .menu-toggle {
     display: block;
   }
 
+  /* Smooth Slide & Fade Panel transition */
   .nav-links {
-    position: absolute;
-    top: 62px;
-    right: 12px;
-    left: 12px;
-    display: none;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
-    padding: 12px;
-    background: rgba(10, 15, 28, 0.92);
+    gap: 4px;
+    padding: 16px;
+    background: rgba(10, 15, 28, 0.94);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border-radius: var(--radius-lg);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45),
-                0 0 0 1px rgba(255, 255, 255, 0.06);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.07);
-    animation: fadeInUp 0.25s ease;
+    
+    /* Absolute Positioning relative to navbar-container */
+    position: absolute;
+    top: 100%;
+    left: 16px;
+    right: 16px;
+    margin-top: 8px;
+    z-index: 999;
+    
+    /* Animation Off-state */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  /* Open-state triggers transition */
   .nav-links.open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
   }
 
   .nav-separator {
     width: 100%;
     height: 1px;
-    margin: 6px 0;
+    margin: 8px 0;
     background: rgba(255, 255, 255, 0.06);
   }
 
   .nav-link {
     width: 100%;
     text-align: left;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14.5px;
+    justify-content: flex-start;
   }
 
   .active-link {
-    box-shadow: inset 3px 0 0 0 var(--primary);
+    background: rgba(0, 212, 255, 0.08) !important;
+    border-radius: 0 var(--radius) var(--radius) 0 !important;
+    box-shadow: none;
+    border: none !important;
+    border-left: 3px solid var(--primary) !important;
   }
 
   .nav-user {
     width: 100%;
     margin-left: 0;
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .logout-btn {
@@ -329,26 +458,26 @@
     margin-left: 0;
     text-align: center;
     justify-content: center;
-    padding: 10px 16px;
+    padding: 12px 16px;
     margin-top: 4px;
-    border: 1px solid rgba(248, 113, 113, 0.12);
-    border-radius: 10px;
+    border: 1px solid rgba(248, 113, 113, 0.15);
+    border-radius: var(--radius);
   }
 
   .nav-link-register {
-    text-align: center;
+    justify-content: center;
   }
 }
 
-/* ── Small devices ────────────────────────────── */
+/* ── Small devices (≤ 400px) ──────────────────── */
 @media (max-width: 400px) {
   .brand-text {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .brand-mark {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     font-size: 11px;
   }
 }

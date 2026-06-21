@@ -1,18 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
-import { TransactionHistory } from './transaction-history';
+import { TransactionHistoryComponent } from './transaction-history';
+import { TransactionService } from '../../services/transaction';
 
-describe('TransactionHistory', () => {
-  let component: TransactionHistory;
-  let fixture: ComponentFixture<TransactionHistory>;
+describe('TransactionHistoryComponent', () => {
+  let component: TransactionHistoryComponent;
+  let fixture: ComponentFixture<TransactionHistoryComponent>;
 
   beforeEach(async () => {
+    const transactionServiceSpy = {
+      getTransactions: () => of({ content: [], totalPages: 0 })
+    };
+
     await TestBed.configureTestingModule({
-      imports: [TransactionHistory]
+      imports: [TransactionHistoryComponent],
+      providers: [
+        provideRouter([]),
+        { provide: TransactionService, useValue: transactionServiceSpy }
+      ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(TransactionHistory);
+    fixture = TestBed.createComponent(TransactionHistoryComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
